@@ -1,26 +1,26 @@
 // Film Stüdyosu: arayüz
-import { Film } from './film/player.js?v=202612050556';
-import { direct, clipsOf } from './film/director.js?v=202612050556';
-import { STYLES, EFFECTS, SCENES, CAMERAS, TEXT_ANIMS, TRANSITIONS, FX_DEFAULT, GRADE_DEFAULT } from './film/styles.js?v=202612050556';
-import { analyzeAudio, analyzeVideo } from './film/analyze.js?v=202612050556';
-import { makeItem, plainItem } from './parser.js?v=202612050556';
-import { FORMATS, headBody, toScenes, aiScenes, aiCalendar, aiTranslate, aiDirector, aiPolish } from './formats.js?v=202612050556';
-import { TEMPLATES } from './templates.js?v=202612050556';
-import { wordTimes, chunkWords, CAP_STYLES } from './captions.js?v=202612050556';
-import { SFX, sfxBuffer, sfxCues, BEDS, bedBuffer } from './sfx.js?v=202612050556';
-import { freesoundSearch, freesoundTest, freesoundFetch } from './ai/freesound.js?v=202612050556';
-import { putFile, delFile, allFiles, getFile } from './storage.js?v=202612050556';
-import { decodeBlob, mixFor, playPreview, stopPreview, live, mixTimeline, playTimeline, stopTimeline } from './audio.js?v=202612050556';
-import { encodeFast, encodeRealtime, hasFast } from './encoder.js?v=202612050556';
-import { dims, isMostlyRTL, wordsOf } from './renderer.js?v=202612050556';
-import { newId } from './parser.js?v=202612050556';
-import { ollamaModels, comfyCheckpoints, comfyGenerate } from './ai/local.js?v=202612050556';
-import { VOICES, LANGS, speak, downloadVoice, voiceReady, isGemini, voiceName } from './ai/voice.js?v=202612050556';
-import { GM_VOICES, geminiChat, geminiTest, geminiModels, geminiImage, geminiVideo, geminiPick, aspectOf } from './ai/gemini.js?v=202612050556';
-import { CLAUDE_MODELS, claudeChat, claudeTest } from './ai/claude.js?v=202612050556';
-import { costState, onCost, fmtUsd, GM_PRICE } from './ai/cost.js?v=202612050556';
-import { findClips, downloadClip, pixabayTest, queriesFor, pixabaySearch, rankHits, langOf, thumbOf } from './ai/stock.js?v=202612050556';
-import { detectScene } from './film/director.js?v=202612050556';
+import { Film } from './film/player.js?v=202612050557';
+import { direct, clipsOf } from './film/director.js?v=202612050557';
+import { STYLES, EFFECTS, SCENES, CAMERAS, TEXT_ANIMS, TRANSITIONS, FX_DEFAULT, GRADE_DEFAULT } from './film/styles.js?v=202612050557';
+import { analyzeAudio, analyzeVideo } from './film/analyze.js?v=202612050557';
+import { makeItem, plainItem } from './parser.js?v=202612050557';
+import { FORMATS, headBody, toScenes, aiScenes, aiCalendar, aiTranslate, aiDirector, aiPolish } from './formats.js?v=202612050557';
+import { TEMPLATES } from './templates.js?v=202612050557';
+import { wordTimes, chunkWords, CAP_STYLES } from './captions.js?v=202612050557';
+import { SFX, sfxBuffer, sfxCues, BEDS, bedBuffer } from './sfx.js?v=202612050557';
+import { freesoundSearch, freesoundTest, freesoundFetch } from './ai/freesound.js?v=202612050557';
+import { putFile, delFile, allFiles, getFile } from './storage.js?v=202612050557';
+import { decodeBlob, mixFor, playPreview, stopPreview, live, mixTimeline, playTimeline, stopTimeline } from './audio.js?v=202612050557';
+import { encodeFast, encodeRealtime, hasFast } from './encoder.js?v=202612050557';
+import { dims, isMostlyRTL, wordsOf } from './renderer.js?v=202612050557';
+import { newId } from './parser.js?v=202612050557';
+import { ollamaModels, comfyCheckpoints, comfyGenerate } from './ai/local.js?v=202612050557';
+import { VOICES, LANGS, speak, downloadVoice, voiceReady, isGemini, voiceName } from './ai/voice.js?v=202612050557';
+import { GM_VOICES, geminiChat, geminiTest, geminiModels, geminiImage, geminiVideo, geminiPick, aspectOf } from './ai/gemini.js?v=202612050557';
+import { CLAUDE_MODELS, claudeChat, claudeTest } from './ai/claude.js?v=202612050557';
+import { costState, onCost, fmtUsd, GM_PRICE } from './ai/cost.js?v=202612050557';
+import { findClips, downloadClip, pixabayTest, queriesFor, pixabaySearch, rankHits, langOf, thumbOf } from './ai/stock.js?v=202612050557';
+import { detectScene } from './film/director.js?v=202612050557';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -653,9 +653,26 @@ function renderMusic() {
 }
 $('#musicList').onclick = e => { const b = e.target.closest('button[data-id]'); if (!b) return; const k = music.findIndex(m => m.id === b.dataset.id); if (k < 0) return; const [m] = music.splice(k, 1); delFile(m.id); if (F.soundtrack === m.id) F.soundtrack = 'none'; renderMusic(); changed(); };
 $('#soundtrack').onchange = async e => { F.soundtrack = e.target.value; if (F.soundtrack.startsWith('bed:')) await ensureBed(F.soundtrack.slice(4)); renderMusic(); changed(); };
+function bufToWav(b) { // AudioBuffer → 16 bit WAV (önbellek için)
+  const ch = b.numberOfChannels, n = b.length, sr = b.sampleRate, data = new DataView(new ArrayBuffer(44 + n * ch * 2));
+  const w = (o, s) => [...s].forEach((c, i) => data.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); data.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVE'); w(12, 'fmt '); data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, ch, true);
+  data.setUint32(24, sr, true); data.setUint32(28, sr * ch * 2, true); data.setUint16(32, ch * 2, true); data.setUint16(34, 16, true); w(36, 'data'); data.setUint32(40, n * ch * 2, true);
+  const cs = [...Array(ch)].map((_, c) => b.getChannelData(c)); let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, cs[c][i])); data.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+  return new Blob([data], { type: 'audio/wav' });
+}
+const bedJobs = new Map();
 async function ensureBed(k) {
   const id = 'bed:' + k; if (music.some(m => m.id === id) || !BEDS[k]) return;
-  const buffer = await bedBuffer(k); music.push({ id, name: BEDS[k].name, buffer, an: analyzeAudio(buffer) });
+  if (bedJobs.has(k)) return bedJobs.get(k);
+  const job = (async () => {
+    const ck = 'bedc2:' + k; let buffer = null;
+    try { const r = await getFile(ck); if (r) buffer = await decodeBlob(r.blob); } catch (e) { }
+    if (!buffer) { buffer = await bedBuffer(k); try { putFile({ id: ck, kind: 'cache', name: ck, type: 'audio/wav', blob: bufToWav(buffer), order: Date.now() }); } catch (e) { } }
+    if (!music.some(m => m.id === id)) music.push({ id, name: BEDS[k].name, buffer, an: analyzeAudio(buffer) });
+  })();
+  bedJobs.set(k, job); try { await job; } finally { bedJobs.delete(k); }
 }
 let auditionSrc = null;
 function audition(buffer, max = 8) { try { if (auditionSrc) auditionSrc.stop(); } catch (e) { } const ctx = live(); const src = ctx.createBufferSource(); src.buffer = buffer; const g = ctx.createGain(); g.gain.value = 0.8; src.connect(g).connect(ctx.destination); src.start(); src.stop(ctx.currentTime + Math.min(max, buffer.duration)); auditionSrc = src; }
@@ -1146,12 +1163,15 @@ function updateAiAudioStatus() {
 async function prepareAudio(onStatus = m => ($('#audioStatus').textContent = m)) {
   let n = 0, fails = 0;
   if (!F.ttsOn) return 0;
-  for (const [i, it] of items.entries()) {
-    const text = voText(it); if (!text) continue;
-    if (narrOf(it)) continue;
-    try { const buf = await speak(text, F.voice, m => onStatus(`Seslendirme ${i + 1}/${items.length}: ${m}`), { speed: F.ttsSpeed, pitch: F.ttsPitch, pause: F.ttsPause, gmKey: (F.gmKey || '').trim(), gmStyle: F.gmStyle }); narrCache.set(it.id, { text, buf, cfg: ttsCfg() }); n++; }
+  const todo = items.map((it, i) => ({ it, i })).filter(({ it }) => voText(it) && !narrOf(it));
+  const one = async ({ it, i }) => {
+    const text = voText(it);
+    try { const buf = await speak(text, F.voice, m => onStatus(`Seslendirme ${n + fails + 1}/${todo.length}: ${m}`), { speed: F.ttsSpeed, pitch: F.ttsPitch, pause: F.ttsPause, gmKey: (F.gmKey || '').trim(), gmStyle: F.gmStyle }); narrCache.set(it.id, { text, buf, cfg: ttsCfg() }); n++; }
     catch (e) { fails++; console.warn('tts', e); }
-  }
+  };
+  // Gemini sesleri bulutta: 3'er paralel; Piper bilgisayarda: sırayla
+  const lim = isGemini(F.voice) ? 3 : 1; let next = 0;
+  await Promise.all([...Array(Math.min(lim, todo.length))].map(async () => { while (next < todo.length) await one(todo[next++]); }));
   rebuild(); updateAiAudioStatus();
   if (fails) onStatus(`${fails} sahne seslendirilemedi (ses modeli indirilemedi olabilir; "Ses modelini indir"e basın)`);
   return n;
@@ -1655,10 +1675,10 @@ async function produceMedia(signal, only = null) {
   if (!['gercek', 'sinematik', 'noir', 'gece', 'modern'].includes(F.style)) { F.style = 'gercek'; syncUI(); }
   const exclude = new Set(items.flatMap(it => (it.vids || []).map(x => x.px).filter(Boolean)));
   let done = 0, fails = 0; const t0 = performance.now();
-  for (const [k, j] of todo.entries()) {
+  const runJob = async (j, k) => {
     if (signal && signal.aborted) throw Object.assign(new Error('Durduruldu'), { name: 'AbortError' });
-    const it = items[j.i]; if (!it) continue;
-    const label = `Görüntü ${k + 1}/${todo.length} · #${j.i + 1}`;
+    const it = items[j.i]; if (!it) return;
+    const label = `Sahne ${j.i + 1} (${done + fails + 1}/${todo.length})`;
     const prompt = it.imgPrompt || it.stockQ || it.main;
     let kind = j.kind, vids = null;
     while (kind && !vids) {
@@ -1690,7 +1710,10 @@ async function produceMedia(signal, only = null) {
       if (!vids) kind = kind === 'video' ? fit('image') : kind === 'image' ? (px ? 'stock' : null) : null;
     }
     if (vids) { setVids(j.i, vids); done++; renderStockGrid(); rebuild(); } else fails++;
-  }
+    };
+  // aynı anda en çok 3 iş (yapay zekâ klipleri 2)
+  let next = 0; const lim = todo.some(j => j.kind === 'video') ? 2 : 3;
+  await Promise.all([...Array(Math.min(lim, todo.length))].map(async () => { while (next < todo.length) { const k = next++; await runJob(todo[k], k); } }));
   save(); rebuild(); renderStockGrid(); renderList();
   dirSt(`Görüntüler hazır: ${done} sahne${fails ? `, ${fails} sahnede görüntü bulunamadı (3D arka plan kullanılır)` : ''} · ${((performance.now() - t0) / 1000).toFixed(0)} sn. Bu ay: ${fmtUsd(costState().claude + costState().gemini)}`);
 }
@@ -1832,7 +1855,7 @@ const step = (name, fn, ms = 15000) => { let tm; return Promise.race([Promise.re
   await step('logo', loadLogo, 8000); await step('sfx', loadSfx, 15000); await step('voices', loadOwnVoices, 15000);
   renderFormats(); renderTemplates(); syncBrief(); syncKit();
   { const sh = store.get('vs-share', ''); if (sh) { $('#shareText').value = sh; $('#shareBox').style.display = ''; } }
-  if (String(F.soundtrack).startsWith('bed:')) { const bp = ensureBed(F.soundtrack.slice(4)).then(() => { renderMusic(); rebuild(); }).catch(() => { }); await step('bed', () => bp, 6000); }
+  if (String(F.soundtrack).startsWith('bed:')) { const bp = ensureBed(F.soundtrack.slice(4)).then(() => { renderMusic(); rebuild(); }).catch(() => { }); }
   rebuild(false); syncUI(); renderImgGrid(); renderStockGrid(); renderMusic(); updateAiAudioStatus();
   // motorlar programla birlikte açılıyorsa birkaç dakika boyunca sessizce yeniden dene
   (async () => { let a = false, b = false; for (let i = 0; i < 25 && !(a && b); i++) { if (i) await new Promise(r => setTimeout(r, 5000)); if (!a) a = await olConnect(true); if (!b) b = await cfConnect(true); } })();
