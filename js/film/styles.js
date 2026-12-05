@@ -76,8 +76,8 @@ export const STYLES = {
     name: 'Modern bilgi', desc: 'Temiz, kalın yazı, sarı vurgu, numaralı maddeler',
     grade: { contrast: 1.08, saturation: 1.05, temperature: 0.02 },
     fx: { bloom: 0.2, bloomThreshold: 0.9, grain: 0.02, vignette: 0.4 },
-    scenes: ['video', 'soyut', 'nur'], cameras: ['nefes', 'yaklas', 'kaydir'], anims: ['yuksel', 'tek'],
-    transitions: ['fade', 'whip', 'zoom'], text: '#ffffff', accent: '#ffd84a', sub: '#e9edf3', pace: 1.1,
+    scenes: ['video', 'soyut'], cameras: ['nefes', 'yaklas', 'kaydir'], anims: ['yuksel', 'tek'],
+    transitions: ['zoom', 'whip', 'cut'], text: '#ffffff', accent: '#ffd84a', sub: '#e9edf3', pace: 1.1,
     font: 'Montserrat', subFont: 'Inter, sans-serif', bar: true, scrim: 0.5
   }),
   neonliste: S({
@@ -92,8 +92,8 @@ export const STYLES = {
     name: 'Marka tanıtımı', desc: 'Parlak turuncu vurgu, ürün odaklı, satın alma düğmesi',
     grade: { contrast: 1.1, saturation: 1.1, temperature: 0.06 },
     fx: { bloom: 0.25, bloomThreshold: 0.85, grain: 0.015, vignette: 0.35 },
-    scenes: ['video', 'nur', 'soyut'], cameras: ['yaklas', 'nefes', 'vinc'], anims: ['tek', 'yuksel'],
-    transitions: ['zoom', 'whip', 'fade'], text: '#ffffff', accent: '#ffb02e', sub: '#f2efe9', pace: 1.1,
+    scenes: ['video', 'soyut'], cameras: ['yaklas', 'nefes', 'vinc'], anims: ['tek', 'yuksel'],
+    transitions: ['zoom', 'whip', 'cut'], text: '#ffffff', accent: '#ffb02e', sub: '#f2efe9', pace: 1.1,
     font: 'Montserrat', subFont: 'Inter, sans-serif', bar: true, scrim: 0.5
   }),
   gercek: S({

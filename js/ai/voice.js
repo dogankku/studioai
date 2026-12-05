@@ -1,7 +1,7 @@
 // Türkçe seslendirme (Piper, tarayıcıda, ücretsiz)
-import { getFile, putFile } from '../storage.js?v=202611271251';
-import { decodeBlob } from '../audio.js?v=202611271251';
-import { GM_VOICES, geminiSpeak } from './gemini.js?v=202611271251';
+import { getFile, putFile } from '../storage.js?v=202612050556';
+import { decodeBlob } from '../audio.js?v=202612050556';
+import { GM_VOICES, geminiSpeak } from './gemini.js?v=202612050556';
 
 /* ---------------- Türkçe seslendirme (Piper) ---------------- */
 export const VOICES = {

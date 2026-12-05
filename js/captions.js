@@ -1,5 +1,5 @@
 // Kelime kelime altyazı: kelime zamanlarını seslendirme dalgasından tahmin eder, TikTok tarzı altyazıyı çizer.
-import * as THREE from '../vendor/three-bundle.js?v=202611271251';
+import * as THREE from '../vendor/three-bundle.js?v=202612050556';
 
 const VOW = /[aeıioöuüâîûAEIİOÖUÜÂÎÛ]/g;
 const syl = w => Math.max(1, (w.match(VOW) || []).length);
@@ -52,6 +52,7 @@ export function chunkWords(ws, maxWords = 3, maxChars = 18) {
 }
 
 export const CAP_STYLES = {
+  pro: 'Büyük, profesyonel (ekranın ortasında, kelime kelime)',
   pop: 'Vurgulu (konuşulan kelime renkli ve büyük)',
   kutu: 'Kutulu (konuşulan kelime renkli kutuda)',
   sade: 'Sade (beyaz, gölgeli)'
@@ -70,17 +71,19 @@ export class Captions {
   setSize(W, H, safe) {
     this.W = W; this.H = H; this.safe = safe || { bottom: 0.1, side: 0.08 };
     this.cam.aspect = W / H; this.cam.updateProjectionMatrix();
-    const cw = Math.round(W), chh = Math.round(Math.min(W, H) * 0.26); this.c.width = cw; this.c.height = chh;
+    const cw = Math.round(W), chh = Math.round(Math.min(W, H) * 0.36); this.c.width = cw; this.c.height = chh;
     const visH = 2 * 10 * Math.tan(THREE.MathUtils.degToRad(20)), u = visH / H;
     this.mesh.scale.set(cw * u, chh * u, 1);
     const yPx = H * (1 - this.safe.bottom - 0.13); // altyazının merkezi
-    this.mesh.position.set(0, (H / 2 - yPx) * u, 0);
+    this.yLow = (H / 2 - yPx) * u; this.yMid = (H / 2 - H * (H > W ? 0.56 : 0.6)) * u; this.yProLow = (H / 2 - H * (1 - this.safe.bottom - (H > W ? 0.17 : 0.16))) * u;
+    this.mesh.position.set(0, this.yLow, 0);
     this.key = '';
   }
   /** t anında çiz; görünür bir şey varsa TextPass öğesi döndür */
-  frame(t, style, accent, font, mode = 'pop') {
+  frame(t, style, accent, font, mode = 'pop', center = false) {
     const k = this.chunks.find(c => t >= c.s - 0.05 && t <= c.e + 0.25);
     if (!k) return null;
+    this.mesh.position.y = mode === 'pro' ? (center ? this.yMid : this.yProLow) : this.yLow;
     const cur = k.words.findIndex(w => t >= w.s && t < w.e + 0.02);
     const pop = cur >= 0 ? Math.min(1, (t - k.words[cur].s) / 0.12) : 1;
     const key = `${this.chunks.indexOf(k)}:${cur}:${pop < 1 ? pop.toFixed(2) : 1}:${mode}`;
@@ -91,7 +94,8 @@ export class Captions {
   }
   draw(k, cur, pop, accent, font, mode) {
     const { g, c } = this; g.clearRect(0, 0, c.width, c.height);
-    const m = Math.min(this.W, this.H), fs = Math.round(m * 0.072), maxW = c.width * (1 - this.safe.side * 2 - 0.06);
+    const pro = mode === 'pro';
+    const m = Math.min(this.W, this.H), fs = Math.round(m * (pro ? 0.13 : 0.072)), maxW = c.width * (1 - this.safe.side * 2 - (pro ? 0.02 : 0.06));
     const f = (b = 1) => `900 ${Math.round(fs * b)}px ${font}`;
     const rtl = k.words.some(w => /[\u0590-\u08FF]/.test(w.w));
     const order = k.words.map((w, i) => i); if (rtl) order.reverse();
@@ -102,14 +106,16 @@ export class Captions {
     let x = c.width / 2 - tot * sc / 2; const y = c.height / 2;
     g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
     txt.forEach((s, i) => {
-      const on = i === cur, b = (on && mode === 'pop' ? 1 + 0.12 * Math.sin(pop * Math.PI / 2) : 1) * sc;
+      const on = i === cur, ease = pop < 1 ? 1 + 0.22 * Math.sin(pop * Math.PI) * (1 - pop * 0.4) : 1.06;
+      const b = (on && mode === 'pop' ? 1 + 0.12 * Math.sin(pop * Math.PI / 2) : on && pro ? ease : 1) * sc;
       g.font = f(b); const w = g.measureText(s).width, cx = x + widths[i] * sc / 2;
       if (on && mode === 'kutu') { const ph = fs * 1.25 * sc, pw = w + fs * 0.5 * sc; g.fillStyle = accent; roundRect(g, cx - pw / 2, y - ph / 2, pw, ph, ph * 0.22); g.fill(); }
-      g.lineWidth = fs * 0.16 * b; g.strokeStyle = 'rgba(0,0,0,0.85)';
-      g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = fs * 0.2;
+      g.lineWidth = fs * (pro ? 0.2 : 0.16) * b; g.strokeStyle = pro ? '#000000' : 'rgba(0,0,0,0.85)';
+      g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = fs * (pro ? 0.32 : 0.2); g.shadowOffsetY = pro ? fs * 0.06 : 0;
       if (!(on && mode === 'kutu')) g.strokeText(s, cx - w / 2, y);
       g.shadowBlur = 0;
-      g.fillStyle = on ? (mode === 'kutu' ? '#111111' : mode === 'pop' ? accent : '#ffffff') : '#ffffff';
+      g.shadowOffsetY = 0;
+      g.fillStyle = on ? (mode === 'kutu' ? '#111111' : mode === 'pop' || pro ? accent : '#ffffff') : '#ffffff';
       g.fillText(s, cx - w / 2, y);
       x += widths[i] * sc + sp * sc;
     });

@@ -1,26 +1,26 @@
 // Film Stüdyosu: arayüz
-import { Film } from './film/player.js?v=202611271251';
-import { direct, clipsOf } from './film/director.js?v=202611271251';
-import { STYLES, EFFECTS, SCENES, CAMERAS, TEXT_ANIMS, TRANSITIONS, FX_DEFAULT, GRADE_DEFAULT } from './film/styles.js?v=202611271251';
-import { analyzeAudio, analyzeVideo } from './film/analyze.js?v=202611271251';
-import { makeItem, plainItem } from './parser.js?v=202611271251';
-import { FORMATS, headBody, toScenes, aiScenes, aiCalendar, aiTranslate, aiDirector, aiPolish } from './formats.js?v=202611271251';
-import { TEMPLATES } from './templates.js?v=202611271251';
-import { wordTimes, chunkWords, CAP_STYLES } from './captions.js?v=202611271251';
-import { SFX, sfxBuffer, sfxCues, BEDS, bedBuffer } from './sfx.js?v=202611271251';
-import { freesoundSearch, freesoundTest, freesoundFetch } from './ai/freesound.js?v=202611271251';
-import { putFile, delFile, allFiles, getFile } from './storage.js?v=202611271251';
-import { decodeBlob, mixFor, playPreview, stopPreview, live, mixTimeline, playTimeline, stopTimeline } from './audio.js?v=202611271251';
-import { encodeFast, encodeRealtime, hasFast } from './encoder.js?v=202611271251';
-import { dims, isMostlyRTL, wordsOf } from './renderer.js?v=202611271251';
-import { newId } from './parser.js?v=202611271251';
-import { ollamaModels, comfyCheckpoints, comfyGenerate } from './ai/local.js?v=202611271251';
-import { VOICES, LANGS, speak, downloadVoice, voiceReady, isGemini, voiceName } from './ai/voice.js?v=202611271251';
-import { GM_VOICES, geminiChat, geminiTest, geminiModels, geminiImage, geminiVideo, geminiPick, aspectOf } from './ai/gemini.js?v=202611271251';
-import { CLAUDE_MODELS, claudeChat, claudeTest } from './ai/claude.js?v=202611271251';
-import { costState, onCost, fmtUsd, GM_PRICE } from './ai/cost.js?v=202611271251';
-import { findClips, downloadClip, pixabayTest, queriesFor, pixabaySearch, rankHits, langOf, thumbOf } from './ai/stock.js?v=202611271251';
-import { detectScene } from './film/director.js?v=202611271251';
+import { Film } from './film/player.js?v=202612050556';
+import { direct, clipsOf } from './film/director.js?v=202612050556';
+import { STYLES, EFFECTS, SCENES, CAMERAS, TEXT_ANIMS, TRANSITIONS, FX_DEFAULT, GRADE_DEFAULT } from './film/styles.js?v=202612050556';
+import { analyzeAudio, analyzeVideo } from './film/analyze.js?v=202612050556';
+import { makeItem, plainItem } from './parser.js?v=202612050556';
+import { FORMATS, headBody, toScenes, aiScenes, aiCalendar, aiTranslate, aiDirector, aiPolish } from './formats.js?v=202612050556';
+import { TEMPLATES } from './templates.js?v=202612050556';
+import { wordTimes, chunkWords, CAP_STYLES } from './captions.js?v=202612050556';
+import { SFX, sfxBuffer, sfxCues, BEDS, bedBuffer } from './sfx.js?v=202612050556';
+import { freesoundSearch, freesoundTest, freesoundFetch } from './ai/freesound.js?v=202612050556';
+import { putFile, delFile, allFiles, getFile } from './storage.js?v=202612050556';
+import { decodeBlob, mixFor, playPreview, stopPreview, live, mixTimeline, playTimeline, stopTimeline } from './audio.js?v=202612050556';
+import { encodeFast, encodeRealtime, hasFast } from './encoder.js?v=202612050556';
+import { dims, isMostlyRTL, wordsOf } from './renderer.js?v=202612050556';
+import { newId } from './parser.js?v=202612050556';
+import { ollamaModels, comfyCheckpoints, comfyGenerate } from './ai/local.js?v=202612050556';
+import { VOICES, LANGS, speak, downloadVoice, voiceReady, isGemini, voiceName } from './ai/voice.js?v=202612050556';
+import { GM_VOICES, geminiChat, geminiTest, geminiModels, geminiImage, geminiVideo, geminiPick, aspectOf } from './ai/gemini.js?v=202612050556';
+import { CLAUDE_MODELS, claudeChat, claudeTest } from './ai/claude.js?v=202612050556';
+import { costState, onCost, fmtUsd, GM_PRICE } from './ai/cost.js?v=202612050556';
+import { findClips, downloadClip, pixabayTest, queriesFor, pixabaySearch, rankHits, langOf, thumbOf } from './ai/stock.js?v=202612050556';
+import { detectScene } from './film/director.js?v=202612050556';
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -36,7 +36,7 @@ const toast = t => { const l = $('#toast'); l.textContent = t; l.classList.add('
 
 /* ================= Durum ================= */
 const DEFAULTS = {
-  style: 'modern', seed: 1, pace: 1, mode: 'film', fmt: 'bilgi', soundtrack: 'bed:kurumsal', capOn: true, capMode: 'pop', capHideSub: true, ttsSpeed: 1, ttsPitch: 1, ttsPause: 0.15, fastDecode: true, ui: 'kolay', sfxOn: true, sfxVol: 0.7, sfxOff: {}, fsKey: '', fsCC0: false, respectKeywords: true, beatSync: true,
+  style: 'modern', seed: 1, pace: 1, mode: 'film', fmt: 'bilgi', soundtrack: 'bed:kurumsal', capOn: true, capMode: 'pro', capHideSub: true, ttsSpeed: 1, ttsPitch: 1, ttsPause: 0.15, fastDecode: true, ui: 'kolay', sfxOn: true, sfxVol: 0.7, sfxOff: {}, fsKey: '', fsCC0: false, respectKeywords: true, beatSync: true,
   platforms: ['reels'], previewPlatform: 'reels', durMode: 'auto', targetDur: 60, showSafe: false, fps: '30', quality: '1',
   fxOv: {}, gradeOv: {}, colors: {}, latinFont: '"Playfair Display", serif', arabicFont: 'Amiri', size: 1,
   soundtrack: '', musicVol: 0.8, fadeIn: true, fadeOut: true,
@@ -63,6 +63,7 @@ if (!F.v2) { F.v2 = true; F.latinFont = ''; F.respectKeywords = false; if (!F.so
 if (!F.v3) { F.v3 = true; F.respectKeywords = false; }
 if (!F.v4) { F.v4 = true; F.fastDecode = true; }
 if (!F.v5) { F.v5 = true; F.ui = 'kolay'; }
+if (!F.v6) { F.v6 = true; F.capMode = 'pro'; F.capOn = true; }
 if (!Array.isArray(F.platforms) || !F.platforms.length) F.platforms = ['reels'];
 F.platforms = F.platforms.filter(k => PLATFORMS[k]); if (!F.platforms.length) F.platforms = ['reels'];
 if (!PLATFORMS[F.previewPlatform]) F.previewPlatform = F.platforms[0];
@@ -132,6 +133,7 @@ function augItems() {
     const a = { ...it };
     const n = narrOf(it);
     if ((F.ttsOn || ownVoice.has(it.id)) && n) a._vo = { dur: n.buf.duration };
+    a._said = !!a._vo || (F.capOn && F.capMode === 'pro' && !!voText(it).trim());
     if (it.imgId && film.images.has(it.imgId)) a._img = it.imgId;
     if (Array.isArray(it.vids)) {
       let v = it.vids.map(x => x.id).filter(id => film.videos.has(id));
@@ -142,13 +144,32 @@ function augItems() {
     return a;
   });
 }
+const normW = x => (x || '').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+function capRedundant(it) { // ekranda zaten büyük yazan cümleyi altyazıda tekrar etme
+  if (!it.main || !['hook', 'cta', 'item', 'quote', 'intro', 'outro'].includes(it.kind)) return false;
+  const a = new Set(normW(it.main)), b = normW(voText(it)); if (!b.length) return true;
+  return b.filter(w => a.has(w)).length / b.length >= 0.6;
+}
 function captionChunks(timeline) {
-  const out = [];
+  const out = [], pro = F.capMode === 'pro', mw = pro ? 3 : 3, mc = pro ? 16 : 18, done = new Set();
   for (const c of timeline.clips || []) {
     const [kind, idx] = c.key.split(':'); if (kind !== 'vo') continue; const it = allItems()[+idx]; if (!it) continue;
     const n = narrOf(it); if (!n) continue;
+    if (pro && capRedundant(it)) { done.add(+idx); continue; }
     if (!n.words) n.words = wordTimes(n.text, n.buf);
-    out.push(...chunkWords(n.words.map(w => ({ w: w.w, s: w.s + c.start, e: w.e + c.start }))));
+    out.push(...chunkWords(n.words.map(w => ({ w: w.w, s: w.s + c.start, e: w.e + c.start })), mw, mc)); done.add(+idx);
+  }
+  if (pro) { // ses yoksa da altyazı: seslendirme metnini sahne süresine yay
+    const all = allItems();
+    all.forEach((it, idx) => {
+      if (done.has(idx) || capRedundant(it)) return; const txt = voText(it).trim(); if (!txt) return;
+      const sh = timeline.shots.filter(s => s.item === idx); if (!sh.length) return;
+      const a = sh[0].start + 0.3, b = sh[sh.length - 1].start + sh[sh.length - 1].dur - 0.35; if (b - a < 0.6) return;
+      const ws = txt.split(/\s+/).filter(Boolean), wt = ws.map(w => Math.max(1, (w.match(/[aeıioöuüâîûAEIİOÖUÜÂÎÛ]/g) || []).length) + (/[.!?…,]$/.test(w) ? 0.8 : 0));
+      const W = wt.reduce((x, y) => x + y, 0); let t = a;
+      out.push(...chunkWords(ws.map((w, i) => { const d = (b - a) * wt[i] / W, r = { w, s: t, e: t + d }; t += d; return r; }), mw, mc));
+    });
+    out.sort((x, y) => x.s - y.s);
   }
   return out;
 }
@@ -189,10 +210,10 @@ function rebuild(keepTime = true) {
   film.setStyle(F.style, { grade: { ...(ref && F.refUseColors ? ref.analysis.grade : {}), ...F.gradeOv }, fx: F.fxOv, colors: kit.on ? { text: kit.text, accent: kit.accent, sub: kit.sub, ...F.colors } : F.colors });
   film.watermark = kit.on && kit.mark ? film.logo : null; film.markPos = kit.markPos;
   film.flow = { ids: flowIds(), xf: +F.flowXF, maxLen: +F.flowMax, match: !!F.flowMatch };
-  tl = applyOverrides(direct(augItems(), { ...directOpts(), aiImages: F.imgOn, stock: F.stockOn, flow: flowIds(), capHideSub: F.capOn && F.ttsOn && F.capHideSub }));
+  tl = applyOverrides(direct(augItems(), { ...directOpts(), aiImages: F.imgOn, stock: F.stockOn, flow: flowIds(), capHideSub: F.capOn && F.ttsOn && F.capHideSub, proCaps: F.capOn && F.capMode === 'pro' }));
   tl.clips = clipsOf(tl.shots);
   film.lang = F.lang || 'tr'; film.caps.lang = film.lang;
-  film.capOn = F.capOn && F.ttsOn; film.capMode = F.capMode; film.caps.chunks = film.capOn ? captionChunks(tl) : [];
+  film.capOn = F.capOn && (F.ttsOn || F.capMode === 'pro'); film.capMode = F.capMode; film.caps.chunks = film.capOn ? captionChunks(tl) : [];
   film.setTimeline(tl);
   const st = soundtrack(); film.beats = st && st.an ? st.an.beats : null;
   if (!keepTime) curT = 0;

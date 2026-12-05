@@ -1,13 +1,13 @@
 // Film oynatıcı: çekim listesini t anında 3D sahne + yazı + kamera + geçiş + son işlem olarak çizer
-import * as THREE from '../../vendor/three-bundle.js?v=202611271251';
-import { getScene, setPointScale, imageScene } from './scenes.js?v=202611271251';
-import { applyCamera } from './camera.js?v=202611271251';
-import { buildText, animateText, disposeText } from './text3d.js?v=202611271251';
-import { Post } from './post.js?v=202611271251';
-import { Captions } from '../captions.js?v=202611271251';
-import { ClipDecoder } from './vdecode.js?v=202611271251';
-import { StockScene } from './stock-scene.js?v=202611271251';
-import { STYLES, GRADE_DEFAULT, FX_DEFAULT } from './styles.js?v=202611271251';
+import * as THREE from '../../vendor/three-bundle.js?v=202612050556';
+import { getScene, setPointScale, imageScene } from './scenes.js?v=202612050556';
+import { applyCamera } from './camera.js?v=202612050556';
+import { buildText, animateText, disposeText } from './text3d.js?v=202612050556';
+import { Post } from './post.js?v=202612050556';
+import { Captions } from '../captions.js?v=202612050556';
+import { ClipDecoder } from './vdecode.js?v=202612050556';
+import { StockScene } from './stock-scene.js?v=202612050556';
+import { STYLES, GRADE_DEFAULT, FX_DEFAULT } from './styles.js?v=202612050556';
 
 export class Film {
   constructor(canvas, W, H) {
@@ -131,14 +131,14 @@ export class Film {
   endFast() { this.fast = false; for (const p of this.decoders.values()) p.then(d => d && d.close()); this.decoders.clear(); for (const v of this.videos.values()) v._useCv = false; }
   pauseVideos() { for (const v of this.videos.values()) if (v.tagName !== 'IMG' && !v.paused) v.pause(); }
   textFor(shot) {
-    if (!this.texts.has(shot.i)) this.texts.set(shot.i, buildText(shot.lines, { lang: this.lang || 'tr', layout: shot.layout, card: shot.card ? this.videos.get(shot.card) || this.images.get(shot.card) : null, W: this.W, H: this.H, style: this.style, fonts: this.fonts, size: this.size * (shot.title ? 1.15 : 1), safe: this.capOn && this.caps.chunks.length ? { ...(this.safe || { top: 0.08, bottom: 0.08, side: 0.1 }), bottom: (this.safe ? this.safe.bottom : 0.08) + 0.24 } : this.safe, logo: this.logo }));
+    if (!this.texts.has(shot.i)) this.texts.set(shot.i, buildText(shot.lines, { lang: this.lang || 'tr', layout: shot.layout, card: shot.card ? this.videos.get(shot.card) || this.images.get(shot.card) : null, W: this.W, H: this.H, style: this.style, fonts: this.fonts, size: this.size * (shot.title ? 1.15 : shot.kind === 'hook' && this.capMode === 'pro' && this.capOn ? 1.32 : 1), safe: this.capOn && this.caps.chunks.length ? { ...(this.safe || { top: 0.08, bottom: 0.08, side: 0.1 }), bottom: (this.safe ? this.safe.bottom : 0.08) + 0.24 } : this.safe, logo: this.logo }));
     return this.texts.get(shot.i);
   }
   pruneTexts(keep) { for (const [k, T] of this.texts) if (!keep.has(k)) { disposeText(T); this.texts.delete(k); } }
   side(shot, cam, t, alpha = 1) {
     let sc;
     const vp = shot.scene === 'video' ? this.vplan(shot, t) : null;
-    if (vp && vp.length) { const k = cam === this.camA ? 0 : 1; sc = this.stock[k] || (this.stock[k] = new StockScene()); sc.set(vp, t, !!shot.flow); }
+    if (vp && vp.length) { const k = cam === this.camA ? 0 : 1; sc = this.stock[k] || (this.stock[k] = new StockScene()); sc.set(vp, t, !!shot.flow, Math.max(0, t - shot.start), shot.dur); }
     else {
       const img = (shot.scene === 'gorsel' || shot.scene === 'video') && shot.image && this.images.get(shot.image);
       sc = img ? imageScene(shot.image, img) : getScene(shot.scene === 'gorsel' || shot.scene === 'video' ? 'yildiz' : shot.scene);
@@ -176,7 +176,8 @@ export class Film {
     const fade = Math.max(t < this.fadeIn ? 1 - t / this.fadeIn : 0, t > D - this.fadeOut ? (t - (D - this.fadeOut)) / this.fadeOut : 0);
     if (this.capOn && this.caps.chunks.length) {
       const sk = `${this.W}x${this.H}:${JSON.stringify(this.safe)}`; if (this._capKey !== sk) { this._capKey = sk; this.caps.setSize(this.W, this.H, this.safe); }
-      const c = this.caps.frame(t, this.style, this.style.accent, `${this.style.font || 'Montserrat'}, Inter, sans-serif`, this.capMode); if (c) texts.push(c);
+      const cs = L.b && tx > 0.5 ? L.b : L.a; const center = !(cs.lines || []).some(l => l.role === 'main' || l.role === 'cta');
+      const c = this.caps.frame(t, this.style, this.style.accent, `${this.style.font || 'Montserrat'}, Inter, sans-serif`, this.capMode, center); if (c) texts.push(c);
     }
     if (this.watermark) { const w = this.wmItem(); if (w) texts.push(w); }
     this.post.render(job, t, pulse, Math.min(1, fade), texts);

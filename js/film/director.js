@@ -1,7 +1,7 @@
 // Yönetmen: metin + (isteğe bağlı) ritim ve referans şablonundan çekim listesi kurar. Kural tabanlı, AI yok.
-import { STYLES, SCENES } from './styles.js?v=202611271251';
+import { STYLES, SCENES } from './styles.js?v=202612050556';
 const SCENE_KEYS = Object.keys(SCENES).filter(k => k !== 'gorsel' && k !== 'video');
-import { isMostlyRTL } from '../renderer.js?v=202611271251';
+import { isMostlyRTL } from '../renderer.js?v=202612050556';
 
 function rng(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
@@ -74,8 +74,9 @@ export function direct(items, o = {}) {
       if (tag) L.push({ role: 'tag', text: tag });
       if (it.num) L.push({ role: 'num', text: String(it.num) });
       if (it.logo) L.push({ role: 'logo', text: '' });
-      if (main) L.push({ role: 'main', text: main });
-      if (sub && !(o.capHideSub && it._vo)) L.push({ role: 'sub', text: sub });
+      const talky = o.proCaps && it._said && ['point', 'problem', 'solution', 'feature'].includes(it.kind);
+      if (main && !talky) L.push({ role: 'main', text: main });
+      if (sub && !talky && !((o.capHideSub || o.proCaps) && it._said)) L.push({ role: 'sub', text: sub });
       if (it.cta) L.push({ role: 'cta', text: it.cta });
       if (src) L.push({ role: 'src', text: src });
       const base = (it.kind === 'intro' || it.kind === 'outro') ? 2.6 : readTime(`${main} ${sub}`, pace) + (it.cta ? 1.2 : 0) + (it.kind === 'hook' ? 0.4 : 0);
