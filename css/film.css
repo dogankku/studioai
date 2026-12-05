@@ -224,7 +224,9 @@
 .app.film .tl-head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);pointer-events:none;z-index:5}
 .app.film .tl-head::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top-color:#fff}
 /* kolay mod */
-body.ez .app.film{grid-template-columns:440px minmax(0,1fr);grid-template-rows:50px minmax(0,1fr) 250px;grid-template-areas:"top top" "aside main" "aside tl"}
+body.ez .app.film{grid-template-columns:420px minmax(0,1fr);grid-template-rows:50px minmax(0,1fr) auto;grid-template-areas:"top top" "aside main" "aside tl"}
+body.ez .tl-tools,body.ez .tl-body{display:none}
+body.ez .tlwrap{border-top:0}
 body.ez .rail,body.ez .props,body.ez .tl-edit{display:none}
 body.ez .tl-labels{width:70px;flex-basis:70px}
 @media (max-width:1250px){
@@ -252,3 +254,35 @@ body.ez .tl-labels{width:70px;flex-basis:70px}
 .polish-notes:empty{display:none}
 .cost-chip{font-variant-numeric:tabular-nums}
 #ezDirRow select{margin-top:4px}
+
+/* kolay mod v2 */
+.ez-pane.on{display:flex;flex-direction:column;gap:12px;padding-bottom:0!important}
+.ez-pane.pane:not(.on){display:none}
+.ez-hero{padding:6px 2px 0}
+.ez-q{font:700 21px/1.25 Inter,sans-serif;letter-spacing:-.01em;margin:4px 0 12px}
+.ez-fmts{margin-bottom:12px}
+.ez-title{font-size:15px!important;font-weight:600;padding:11px 12px!important}
+.ez-text{margin-top:8px;font-size:14px!important;line-height:1.55;padding:12px!important;min-height:130px}
+.ez-under{display:flex;justify-content:flex-end}
+.ez-under .ez-tpl{width:auto;margin-top:6px;background:none!important;border:0!important;color:var(--muted);font-size:12px;padding:4px 0!important;cursor:pointer}
+.ez-ai{display:flex;flex-direction:column;gap:8px}
+.ez-toggle{display:flex;gap:10px;align-items:flex-start;margin:0;padding:11px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.ez-toggle:has(input:checked){border-color:var(--accent);background:linear-gradient(180deg,rgba(212,166,74,.08),transparent)}
+.ez-toggle input{margin-top:2px;accent-color:var(--accent);width:16px;height:16px}
+.ez-toggle span{display:flex;flex-direction:column;gap:2px}
+.ez-toggle b{font-size:13.5px;font-weight:600;color:var(--text)}
+.ez-toggle small{font-size:11.5px;color:var(--muted)}
+#ezDirRow{display:flex;flex-direction:column;gap:6px}
+#ezDirRow select{margin:0 0 0 0}
+.ez-set{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.ez-set[open]{padding-bottom:12px}
+.ez-set summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;cursor:pointer;font-size:13px;font-weight:600}
+.ez-set summary::-webkit-details-marker{display:none}
+.ez-sum{font-size:11.5px;font-weight:500;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+.ez-set label{margin-top:12px}
+.ez-results:empty{display:none}
+.ez-foot{position:sticky;bottom:0;margin:4px -18px 0;padding:14px 18px 16px;background:linear-gradient(180deg,rgba(18,20,26,0),var(--panel) 22%);display:flex;flex-direction:column;gap:8px;z-index:3}
+.ez-info{font-size:12px;color:var(--muted);line-height:1.45}
+.ez-foot-btns{display:flex;gap:8px}
+.ez-foot .ez-go{flex:1;font-size:16px;padding:14px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(212,166,74,.25)}
+.ez-foot .ez-play{padding:0 18px;border-radius:12px;font-size:16px}

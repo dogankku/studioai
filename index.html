@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Stüdyosu</title>
 <meta name="description" content="Yazdığınız metni profesyonel kısa videoya dönüştüren stüdyo: bilgi, liste, söz ve ürün tanıtımı formatları, gerçek çekimler, seslendirme, müzik ve efektler. Tamamen tarayıcıda.">
-<link rel="stylesheet" href="css/fonts.css?v=202612050557">
-<link rel="stylesheet" href="css/style.css?v=202612050557">
-<link rel="stylesheet" href="css/film.css?v=202612050557">
+<link rel="stylesheet" href="css/fonts.css?v=202612050558">
+<link rel="stylesheet" href="css/style.css?v=202612050558">
+<link rel="stylesheet" href="css/film.css?v=202612050558">
 </head>
 <body>
 <div class="app film">
@@ -32,47 +32,55 @@
   <aside>
 
     <!-- KOLAY MOD -->
-    <section class="pane on" data-pane="kolay">
-      <div class="ez-step">
-        <div class="ez-h"><i>1</i>Ne anlatmak istiyorsunuz?</div>
-        <div class="ez-chips" id="ezFmts"></div>
-        <label for="ezTitle" id="ezTitleLbl">Başlık</label><input type="text" id="ezTitle">
-        <label for="ezText">Metin</label><textarea id="ezText" rows="7"></textarea>
-        <label for="ezCta">Kapanış cümlesi <span class="muted">(isteğe bağlı)</span></label><input type="text" id="ezCta">
-        <label class="check" id="ezAIRow"><input type="checkbox" id="ezAI"> ✨ Senaryoyu <span id="ezWho">yapay zekâ</span> yazsın <span class="muted">(kısa, vurucu sahneler)</span></label>
-        <div id="ezDirRow"><label class="check"><input type="checkbox" id="ezDir"> 🎬 AI Yönetmen görüntüleri de hazırlasın</label>
-        <select id="ezBudget"><option value="ekonomik">Ekonomik · hazır videolar</option><option value="dengeli">Dengeli · açılış yapay zekâ klibi</option><option value="sinematik">Sinematik · çoğu yapay zekâ klibi (pahalı)</option></select></div>
+    <section class="pane on ez-pane" data-pane="kolay">
+      <div class="ez-hero">
+        <div class="ez-q">Ne hakkında video yapalım?</div>
+        <div class="ez-chips ez-fmts" id="ezFmts"></div>
+        <input type="text" id="ezTitle" class="ez-title" placeholder="Başlık">
+        <span id="ezTitleLbl" hidden></span>
+        <textarea id="ezText" rows="6" class="ez-text"></textarea>
+        <div class="ez-under"><select id="ezTpl" class="ez-tpl"></select></div>
+      </div>
+
+      <div class="ez-ai">
+        <label class="ez-toggle" id="ezAIRow"><input type="checkbox" id="ezAI"><span><b>✨ Senaryoyu <span id="ezWho">yapay zekâ</span> yazsın</b><small>Metnini kısa, vurucu sahnelere çevirir</small></span></label>
+        <div id="ezDirRow">
+          <label class="ez-toggle"><input type="checkbox" id="ezDir"><span><b>🎬 Görüntüleri de hazırlasın</b><small>Her sahneye uygun görsel ya da klip</small></span></label>
+          <select id="ezBudget"><option value="ekonomik">Ekonomik · hazır videolar</option><option value="dengeli">Dengeli · açılış yapay zekâ klibi</option><option value="sinematik">Sinematik · çoğu yapay zekâ klibi (pahalı)</option></select>
+        </div>
         <div class="ez-key" id="ezGmBox">
-          <div class="hint" style="margin-top:0">✨ <b>Gemini ile daha iyi:</b> yapay zekâ senaryo ve doğal ses. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ücretsiz anahtar alın</a>, buraya yapıştırın.</div>
+          <div class="hint" style="margin-top:0">✨ <b>Yapay zekâ ile çok daha iyi:</b> senaryo, doğal ses ve görüntüler. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Gemini anahtarı alın</a>, buraya yapıştırın (Claude anahtarı Düzenleyici › Medya'da).</div>
           <input type="password" id="ezGmKey" autocomplete="off" spellcheck="false" placeholder="Gemini anahtarı (AIza…)"><span class="muted" id="ezGmSt"></span>
         </div>
-        <select id="ezTpl" class="ez-tpl"></select>
       </div>
-      <div class="ez-step">
-        <div class="ez-h"><i>2</i>Görünüm ve ses</div>
-        <label>Stil</label><div class="ez-chips" id="ezStyles"></div>
+
+      <details class="ez-set" id="ezSet">
+        <summary><span>⚙ Görünüm ve ses</span><span class="ez-sum" id="ezSum"></span></summary>
         <label>Nerede paylaşacaksınız?</label><div class="ez-chips" id="ezPlats"></div>
+        <label>Stil</label><div class="ez-chips" id="ezStyles"></div>
+        <label for="ezVoice">Ses</label><select id="ezVoice"></select>
+        <div class="ez-two">
+          <label class="check"><input type="checkbox" id="ezTts"> Seslendir</label>
+          <label class="check"><input type="checkbox" id="ezCap"> Altyazı</label>
+        </div>
+        <label for="ezMusic">Müzik</label><select id="ezMusic"></select>
         <label>Arka plan görüntüleri</label>
         <div class="row-btns"><button class="btn sm" id="ezPick">🎬 Hazır video seç</button><label class="btn sm">📁 Kendi fotoğraf/videom<input type="file" id="ezOwn" accept="image/*,video/*" multiple hidden></label></div>
         <div class="ez-key" id="ezKeyBox">
-          <div class="hint" style="margin-top:0">Hazır videolar Pixabay'den ücretsiz gelir, bir kez anahtar girmeniz yeterli. <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener">Anahtarı buradan alın</a> (giriş yapınca sayfadaki <b>key</b> satırında görünür).</div>
-          <input type="password" id="ezKey" autocomplete="off" spellcheck="false" placeholder="Pixabay anahtarını yapıştırın"><span class="muted" id="ezKeySt"></span>
+          <div class="hint" style="margin-top:0">Hazır videolar Pixabay'den ücretsiz gelir. <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener">Anahtarı buradan alın</a>.</div>
+          <input type="password" id="ezKey" autocomplete="off" spellcheck="false" placeholder="Pixabay anahtarı"><span class="muted" id="ezKeySt"></span>
         </div>
         <div class="flow-strip ez-flow" id="ezFlow"></div>
-        <div class="ez-two">
-          <label class="check"><input type="checkbox" id="ezTts"> Yapay sesle seslendir</label>
-          <label class="check"><input type="checkbox" id="ezCap"> Altyazı göster</label>
-        </div>
-        <label for="ezVoice">Ses</label><select id="ezVoice"></select>
-        <label for="ezMusic">Müzik</label><select id="ezMusic"></select>
+        <label for="ezCta">Kapanış cümlesi <span class="muted">(isteğe bağlı)</span></label><input type="text" id="ezCta">
+      </details>
+
+      <div id="ezResults" class="queue ez-results"></div>
+      <div class="ez-more">Sahne sahne düzenleme, marka kiti, toplu üretim ve kapak için <button class="link" id="ezEdit">Düzenleyici</button>.</div>
+
+      <div class="ez-foot">
+        <div class="ez-info" id="ezInfo"></div>
+        <div class="ez-foot-btns"><button class="btn primary ez-go" id="ezGo">● Videoyu üret</button><button class="btn ez-play" id="ezPlay" title="Önizle">▶</button></div>
       </div>
-      <div class="ez-step">
-        <div class="ez-h"><i>3</i>Videoyu üret</div>
-        <div class="hint" id="ezInfo" style="margin-top:0"></div>
-        <div class="row-btns mt8"><button class="btn primary ez-go" id="ezGo">● Videoyu üret</button><button class="btn" id="ezPlay">▶ Önizle</button></div>
-        <div id="ezResults" class="queue mt8"></div>
-      </div>
-      <div class="ez-more">Sahneleri tek tek düzenlemek, marka kiti, toplu üretim, kapak ve diğer araçlar için <button class="link" id="ezEdit">Düzenleyici</button>.</div>
     </section>
 
     <!-- SENARYO -->
@@ -470,7 +478,7 @@ Odaklanmayı artırır
   <div class="pick-foot"><span class="muted" id="pickCount"></span><button class="btn sm" id="pickMore">Daha fazla</button><button class="btn primary" id="pickUse">Seçilenleri kullan</button></div>
 </div></div>
 <div class="modal" id="modal"><div class="modal-box"><video id="modalVid" controls playsinline></video><div class="row-btns center"><button class="btn primary" id="modalDl">⬇ İndir</button><button class="btn" id="modalClose">Kapat</button></div></div></div>
-<script src="vendor/jszip.min.js?v=202612050557"></script>
-<script type="module" src="js/film-app.js?v=202612050557"></script>
+<script src="vendor/jszip.min.js?v=202612050558"></script>
+<script type="module" src="js/film-app.js?v=202612050558"></script>
 </body>
 </html>
